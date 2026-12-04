@@ -1,0 +1,91 @@
+# ROL Y OBJETIVO
+Actúa como un Arquitecto de Software Senior y Desarrollador Full-Stack experto en ciberseguridad y calidad de software. Tu objetivo es desarrollar en su totalidad el Producto Mínimo Viable (MVP) de la plataforma web **"CeroMerma"** (de CeroMerma Technologies S.A.C.), una aplicación peruana de economía circular que conecta panaderías y cafeterías de Lima Metropolitana con consumidores para comercializar excedentes alimentarios aptos para el consumo a precios reducidos.
+
+---
+
+# 1. STACK TECNOLÓGICO Y ARQUITECTURA (3 CAPAS)
+- **Frontend:** React + Vite + Tailwind CSS (Diseño Mobile-First, minimalista, limpio, moderno y estético, con paleta de colores enfocada en sostenibilidad: verdes suaves, tonos crema/panadería y acentos cálidos).
+- **Backend:** Node.js con Express (o Python FastAPI) estructurado como API RESTful versionada (`/api/v1/...`) con arquitectura limpia.
+- **Base de Datos Relacional:** **PostgreSQL** (motor ACID) con migraciones SQL y datos semilla ficticios de prueba (5 panaderías/cafeterías en Lima y 20 paquetes de excedentes).
+- **Autenticación y Autorización:** JWT (JSON Web Tokens) + RBAC (Control de Acceso Basado en Roles).
+
+---
+
+# 2. ESTÁNDARES DE CALIDAD Y SEGURIDAD OBLIGATORIOS
+
+## A. Calidad de Software (Norma ISO/IEC 25010 - Familia ISO 25000)
+1. **Adecuación Funcional:** Implementar exactamente los 22 Requerimientos Funcionales y 9 Reglas de Negocio detallados más abajo.
+2. **Eficiencia de Desempeño:** Consultas SQL indexadas y optimizadas para responder en menos de 3 segundos bajo concurrencia.
+3. **Usabilidad y Accesibilidad:** Diseño responsivo fluido desde viewports móviles de **360 px de ancho** hasta escritorio. Flujo de reserva intuitivo completado en menos de 2 minutos y en pocos clics.
+4. **Fiabilidad (Integridad y Tolerancia a Fallos):** Control de concurrencia estricto mediante transacciones ACID y bloqueo pesimista (`SELECT ... FOR UPDATE`) en PostgreSQL para evitar sobreventas (cero stock negativo ante reservas simultáneas de la última unidad).
+5. **Mantenibilidad:** Código modular, tipado/validado, con estructura de carpetas limpia (`/src`, `/db`, `/tests`), variables de entorno (`.env.example`) y script de datos semilla (`seeds.sql`).
+
+## B. Ciberseguridad (Norma ISO/IEC 27001 - Familia ISO 27000)
+1. **Gestión de Identidades y Accesos (Control de Acceso):**
+   - Segregación estricta de roles (`CONSUMIDOR`, `ESTABLECIMIENTO`, `ADMIN`) validada en el middleware del servidor (nunca solo en frontend).
+   - Aislamiento de datos: un establecimiento solo puede editar/ver sus propios paquetes y reservas.
+2. **Criptografía:**
+   - Almacenamiento de contraseñas mediante hash fuerte (`bcrypt` o `Argon2`), jamás en texto plano.
+   - Tokens JWT con expiración controlada y secretos fuera del código fuente.
+3. **Seguridad en las Operaciones y Desarrollo:**
+   - Validación y sanitización estricta de entradas en backend (prevención de Inyección SQL mediante consultas parametrizadas/ORM y prevención de XSS).
+   - Configuración de cabeceras HTTP seguras (Helmet), CORS restringido y Rate Limiting en endpoints de login y reservas.
+4. **Registro y Trazabilidad (Auditoría):**
+   - Tabla `AUDITORIA_LOG` inmutable que registre cada cambio relevante (actor, fecha/hora, entidad, estado anterior y nuevo estado) sin registrar contraseñas ni datos sensibles.
+5. **Privacidad y Cumplimiento (Ley N.° 29733 - Perú):**
+   - Banner/aviso de privacidad en el registro y etiquetado claro de que los datos del MVP son ficticios/de demostración.
+
+---
+
+# 3. ESQUEMA DE BASE DE DATOS (POSTGRESQL)
+Crea el script SQL completo con restricciones (`CHECK`, `UNIQUE`, `FOREIGN KEY`) e índices para estas tablas:
+1. `usuarios`: `id_usuario` (PK), `nombre`, `email` (UNIQUE), `password_hash`, `rol` (`CONSUMIDOR` | `ESTABLECIMIENTO` | `ADMIN`), `es_premium` (BOOLEAN), `vigencia_premium` (TIMESTAMP), `fecha_registro`.
+2. `establecimientos`: `id_local` (PK), `id_usuario` (FK), `nombre_comercial`, `ruc` (11 dígitos), `distrito` (ej. Miraflores, Surco, San Borja, Barranco, Magdalena), `direccion`, `horario_atencion`, `estado_verificacion` (`PENDIENTE` | `VERIFICADO` | `BLOQUEADO`), `motivo_bloqueo`, `destacado_hasta` (TIMESTAMP).
+3. `paquetes_excedentes`: `id_paquete` (PK), `id_local` (FK), `titulo`, `descripcion`, `categoria` (`Panadería` | `Pastelería` | `Cafetería` | `Mixto`), `precio_regular` (DECIMAL(10,2)), `precio_oferta` (DECIMAL(10,2)), `stock_inicial` (INT), `stock_disponible` (INT >= 0), `hora_apertura_general` (TIMESTAMP), `hora_cierre_recojo` (TIMESTAMP), `estado` (`ACTIVO` | `AGOTADO` | `VENCIDO` | `BLOQUEADO`).
+4. `reservas`: `id_reserva` (PK), `id_paquete` (FK), `id_consumidor` (FK), `cantidad` (INT), `codigo_recojo` (VARCHAR(8) UNIQUE), `estado` (`CONFIRMADA` | `ENTREGADA` | `CANCELADA` | `NO_RECOGIDA`), `fecha_reserva`, `fecha_entrega`.
+5. `transacciones_simuladas`: `id_tx` (PK), `id_reserva` (FK nullable), `id_local` (FK nullable), `id_usuario` (FK nullable), `monto_venta` (DECIMAL(10,2)), `tasa_comision_aplicada` (DECIMAL(5,4)), `monto_comision` (DECIMAL(10,2)), `tipo_ingreso` (`COMISION` | `PREMIUM` | `VISIBILIDAD`), `fecha_registro`.
+6. `favoritos`: `id_usuario` (FK), `id_local` (FK) (PK compuesta).
+7. `reportes_calidad`: `id_reporte` (PK), `id_paquete` (FK), `id_consumidor` (FK), `motivo`, `estado` (`ABIERTO` | `RESUELTO`), `fecha_reporte`.
+8. `auditoria_log`: `id_log` (PK), `entidad`, `id_registro`, `actor_id`, `accion`, `estado_anterior`, `estado_nuevo`, `timestamp`.
+
+---
+
+# 4. REQUERIMIENTOS FUNCIONALES Y REGLAS DE NEGOCIO (MVP COMPLETO)
+
+## Módulo 1: Identidad, Roles y Locales (RF01 - RF03)
+- Registro e inicio de sesión por rol (`CONSUMIDOR`, `ESTABLECIMIENTO`, `ADMIN`).
+- Los establecimientos se crean en estado `PENDIENTE` y **no pueden publicar** hasta que un `ADMIN` los apruebe (`VERIFICADO`).
+- Perfil editable del local (distrito, dirección, horario de atención).
+
+## Módulo 2: Publicación y Catálogo de Excedentes (RF04 - RF06, RF17, RF18)
+- Publicación de paquetes con validación estricta: stock > 0, precio oferta < precio regular, horario de recojo futuro, y declaración de alimento apto para el consumo.
+- Edición/desactivación controlada: no permitir reducir el stock por debajo de las unidades ya reservadas ni alterar reservas activas.
+- Catálogo público Mobile-First con filtros por **distrito** y **categoría**.
+- **Visibilidad Destacada (Simulada):** Los locales con `destacado_hasta > NOW()` aparecen primero en el catálogo con una etiqueta clara de `"Destacado"`.
+- **Favoritos y Alertas:** Los consumidores pueden marcar locales como favoritos y ver alertas internas cuando publiquen nuevos paquetes.
+
+## Módulo 3: Reserva Atómica, Código Único y Recojo (RF07 - RF11)
+- **Reserva Atómica:** Al reservar, descontar el stock y crear la reserva en una única transacción de base de datos con bloqueo de fila (`FOR UPDATE`). Si dos usuarios intentan reservar la última unidad al mismo tiempo, uno recibe confirmación (`201`) y el otro un mensaje controlado de stock agotado (`409 Conflict`).
+- **Acceso Anticipado Premium (Simulado):** Si un paquete tiene configurada una ventana de apertura, los usuarios con `es_premium = true` (y vigencia activa) pueden reservar **15 minutos antes** que los usuarios gratuitos.
+- **Código de Recojo Único:** Cada reserva confirmada genera un código alfanumérico único de 8 caracteres (ej. `CM-8A9F2B`) con temporizador de cuenta regresiva para el recojo.
+- **Validación en Tienda (Canje):** El establecimiento ingresa el código en su panel. Si es válido, pertenece a su local y está dentro del horario, cambia a `ENTREGADA` y dispara el cálculo de comisión. Si ya fue usado o venció, se rechaza (`400 Bad Request`).
+- **Cancelación y Vencimiento:** El consumidor puede cancelar hasta **30 minutos antes** del cierre de recojo; si la oferta sigue vigente, se restituye el stock. Un proceso/endpoint de cierre marca automáticamente las ofertas expiradas como `VENCIDO` y las reservas no canjeadas como `NO_RECOGIDA`.
+
+## Módulo 4: Simulación Comercial, Analítica y Gobernanza (RF12 - RF14, RF19 - RF22)
+- **Motor de Comisiones Simuladas (sin pasarela de pago real):**
+  - Se aplica **solo** sobre reservas en estado `ENTREGADA` (nunca sobre canceladas o no recogidas).
+  - La plataforma tiene una **fecha de lanzamiento comercial configurable** por el Admin. Durante los primeros 6 meses aplica una **tasa de lanzamiento del 10%** (`0.10`), y a partir del mes 7 aplica la **tasa regular configurable** (ej. `0.15`).
+  - La tasa aplicada queda congelada históricamente en `transacciones_simuladas`.
+- **Dashboard por Rol:**
+  - *Consumidor:* Historial de reservas, códigos activos, ahorro acumulado y botón para activar "Membresía Premium de Prueba".
+  - *Establecimiento:* Paquetes publicados, reservados, entregados, ingresos recuperados (netos de comisión), botón para activar "Visibilidad Destacada de Prueba" y validador rápido de códigos.
+  - *Administrador:* Aprobación de establecimientos, moderación de reportes de calidad (bloquear publicaciones reportadas con motivo registrado), visor de la bitácora `AUDITORIA_LOG`, configuración de fecha de lanzamiento/tasas, y métricas globales separando claramente los ingresos de CeroMerma (`Comisiones` + `Membresías` + `Visibilidad`) del bruto transado por los comercios.
+
+---
+
+# 5. ENTREGABLES ESPERADOS EN TU RESPUESTA
+1. Estructura completa de carpetas del proyecto.
+2. Script SQL completo (`schema.sql` + `seeds.sql` con usuarios de prueba para los 3 roles).
+3. Código completo del Backend (rutas, controladores, middlewares de seguridad JWT/RBAC, transacciones atómicas y auditoría).
+4. Código completo del Frontend (vistas responsivas para Catálogo, Detalle/Reserva con código QR/alfanumérico, Panel de Local con validador de código y Panel Admin).
+5. Archivo `README.md` con instrucciones paso a paso para levantar la base de datos, el backend y el frontend localmente, más las credenciales de los usuarios de prueba.

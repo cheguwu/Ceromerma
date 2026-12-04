@@ -1,0 +1,131 @@
+{
+  "fecha": "2026-12-04T00:21:49.912Z",
+  "entorno": "PostgreSQL 18 portátil, API Express local, datos aislados",
+  "resultados": [
+    {
+      "name": "Datos semilla: 5 locales, 20 paquetes y contraseñas con hash",
+      "estado": "APROBADO",
+      "duracion_ms": 249
+    },
+    {
+      "name": "JWT/RBAC, CORS y entradas: accesos ajenos, token inválido e inyección rechazados",
+      "estado": "APROBADO",
+      "duracion_ms": 17
+    },
+    {
+      "name": "Registro seguro: no autoasignación ADMIN; local pendiente no publica hasta aprobación",
+      "estado": "APROBADO",
+      "duracion_ms": 279
+    },
+    {
+      "name": "CA01: catálogo filtrado por distrito, categoría y texto",
+      "estado": "APROBADO",
+      "duracion_ms": 5
+    },
+    {
+      "name": "CA02: dos reservas simultáneas de la última unidad producen 201 y 409",
+      "estado": "APROBADO",
+      "duracion_ms": 18
+    },
+    {
+      "name": "CA03: aislamiento entre locales y código de un solo uso, incluso con canjes simultáneos",
+      "estado": "APROBADO",
+      "duracion_ms": 25
+    },
+    {
+      "name": "CA04: tasa al mes 7, redondeo decimal e historial financiero inmutable",
+      "estado": "APROBADO",
+      "duracion_ms": 15
+    },
+    {
+      "name": "RN04: cancelar restaura stock una sola vez y se rechaza fuera de plazo",
+      "estado": "APROBADO",
+      "duracion_ms": 24
+    },
+    {
+      "name": "RN03/RF11: canje fuera de horario y vencimientos sin comisión ni reposición",
+      "estado": "APROBADO",
+      "duracion_ms": 19
+    },
+    {
+      "name": "CA05: Premium vigente accede 15 min antes; gratuito, vencido y acceso demasiado temprano se rechazan",
+      "estado": "APROBADO",
+      "duracion_ms": 26
+    },
+    {
+      "name": "RF05/RF17: edición protegida, aislamiento y alertas de favoritos persistentes",
+      "estado": "APROBADO",
+      "duracion_ms": 19
+    },
+    {
+      "name": "CA06: destaque ordenado y etiquetado solo durante su vigencia",
+      "estado": "APROBADO",
+      "duracion_ms": 8
+    },
+    {
+      "name": "RF21/RF22: moderación y bitácora append-only sin contraseña ni código",
+      "estado": "APROBADO",
+      "duracion_ms": 11
+    },
+    {
+      "name": "RF19/RF20: bruto de comercios separado de comisiones y servicios de plataforma",
+      "estado": "APROBADO",
+      "duracion_ms": 4
+    },
+    {
+      "name": "Sesión HttpOnly, expiración y revocación efectiva al cerrar sesión",
+      "estado": "APROBADO",
+      "duracion_ms": 257
+    },
+    {
+      "name": "RNF01 rendimiento: 100 consumidores concurrentes, consulta y reserva, p95 menor de 3 s",
+      "estado": "APROBADO",
+      "duracion_ms": 681
+    },
+    {
+      "name": "RNF08: respaldo consistente y recuperación en una base vacía con historial intacto",
+      "estado": "APROBADO",
+      "duracion_ms": 2096
+    },
+    {
+      "name": "Privilegios de PostgreSQL: credencial de aplicación separada y sin escritura directa en auditoría",
+      "estado": "APROBADO",
+      "duracion_ms": 27
+    },
+    {
+      "name": "Migración 002 no destructiva: conserva datos, comprueba checksum y puede repetirse",
+      "estado": "APROBADO",
+      "duracion_ms": 9
+    },
+    {
+      "name": "Perfiles públicos: descripción y recojo editables, información privada excluida y locales pendientes ocultos",
+      "estado": "APROBADO",
+      "duracion_ms": 15
+    },
+    {
+      "name": "Fotos: procesado JPEG, rechazo de SVG/tamaño, máximo de 6 bajo concurrencia y aislamiento",
+      "estado": "APROBADO",
+      "duracion_ms": 598
+    },
+    {
+      "name": "Notificaciones: confirmación por rol, recordatorio único, preferencias y lectura solo propia",
+      "estado": "APROBADO",
+      "duracion_ms": 101
+    },
+    {
+      "name": "Mi cuenta: nombre y preferencias persistentes, contraseña actual obligatoria y sesiones revocadas",
+      "estado": "APROBADO",
+      "duracion_ms": 2162
+    },
+    {
+      "name": "Recuperación: respuesta genérica, correo cifrado, enlace temporal, único y revocación de sesiones",
+      "estado": "APROBADO",
+      "duracion_ms": 1188
+    },
+    {
+      "name": "Respaldo v1.1: recupera fotografías binarias y notificaciones sin tokens ni correos de acceso",
+      "estado": "APROBADO",
+      "duracion_ms": 2133
+    }
+  ]
+}

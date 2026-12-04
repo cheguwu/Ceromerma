@@ -1,0 +1,10 @@
+import React,{useState} from 'react';
+import {KeyRound,CheckCircle2} from 'lucide-react';
+import {api} from '../api';
+import {Field,ErrorBox} from '../components/ui';
+export default function Recovery({token,onLogin,onReset}){
+ const [busy,setBusy]=useState(false),[error,setError]=useState(''),[done,setDone]=useState(false);
+ const valid=/^[a-f0-9]{64}$/.test(token||'');
+ async function submit(e){e.preventDefault();setError('');const f=new FormData(e.currentTarget);if(f.get('nueva')!==f.get('confirmar'))return setError('Las contraseñas no coinciden.');setBusy(true);try{await api('/auth/restablecer',{method:'POST',body:{token,nueva:f.get('nueva')}});setDone(true);onReset();}catch(e){setError(e.message);}finally{setBusy(false);}}
+ return <main className="container dashboard recovery-page" tabIndex={-1}><section className="panel"><span className="circle-icon">{done?<CheckCircle2/>:<KeyRound/>}</span><span className="eyebrow">VUELVE A LO BUENO</span><h1>{done?'Tu contraseña ya está lista':'Recupera tu cuenta'}</h1>{done?<><p className="muted">Se cerraron las sesiones anteriores. Inicia sesión con tu contraseña nueva.</p><button className="btn btn-primary full" onClick={onLogin}>Iniciar sesión</button></>:!valid?<><ErrorBox error="El enlace no es válido. Solicita uno nuevo desde Ingresar → Olvidé mi contraseña."/><button className="btn btn-outline" onClick={onLogin}>Volver al acceso</button></>:<form onSubmit={submit}><p className="muted">Elige una contraseña nueva. El enlace dura 20 minutos y solo puede utilizarse una vez.</p><ErrorBox error={error}/><Field label="Nueva contraseña"><input name="nueva" type="password" autoComplete="new-password" minLength={10} maxLength={128} required/></Field><Field label="Repite la nueva contraseña"><input name="confirmar" type="password" autoComplete="new-password" minLength={10} maxLength={128} required/></Field><button className="btn btn-primary full" disabled={busy}>{busy?'Guardando…':'Guardar nueva contraseña'}</button></form>}</section></main>;
+}

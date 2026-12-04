@@ -1,0 +1,9 @@
+{
+  "fecha": "2026-12-04T00:21:41.524Z",
+  "usuarios": 100,
+  "solicitudes": 200,
+  "p95_ms": 619,
+  "max_ms": 629,
+  "objetivo_ms": 3000,
+  "entorno": "PostgreSQL 18 + Express, 100 identidades JWT, localhost. Cada duración incluye consulta seguida de reserva."
+}

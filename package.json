@@ -1,0 +1,50 @@
+{
+  "name": "ceromerma",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "vite build",
+    "start": "node src/server/index.js",
+    "db:local": "node scripts/local-db.mjs",
+    "db:migrate": "node scripts/database.mjs migrate",
+    "db:seed": "node scripts/database.mjs seed",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test:load": "node scripts/load-test.mjs",
+    "check": "node scripts/check.mjs",
+    "demo:renovar": "node scripts/renew-demo.mjs",
+    "db:backup": "node scripts/backup.mjs crear",
+    "db:restore": "node scripts/backup.mjs restaurar",
+    "mail:demo": "node scripts/mail-demo.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.2.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.468.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.3",
+    "pg": "^8.16.3",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sharp": "^0.35.6",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.17",
+    "@vitejs/plugin-react": "^5.1.1",
+    "embedded-postgres": "^18.0.0-beta.15",
+    "tailwindcss": "^4.1.17",
+    "vite": "^7.2.2"
+  }
+}

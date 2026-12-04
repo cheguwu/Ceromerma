@@ -1,0 +1,14 @@
+import { app } from './app.js';
+import { config } from './config.js';
+import { pool } from './db.js';
+import {generateReminders} from './notifications.js';
+import {dispatchMail} from './mail.js';
+import { closeExpired } from './services.js';
+await pool.query('SELECT 1');await closeExpired();await generateReminders();
+const server=app.listen(config.port,'127.0.0.1',()=>console.log(`CeroMerma API: http://localhost:${config.port}`));
+let closing=false;
+const job=setInterval(()=>{if(!closing) closeExpired().then(generateReminders).catch(e=>console.error('Tareas de reservas:',e.code||e.message));},30000);
+const mailJob=setInterval(()=>{if(!closing)dispatchMail().catch(e=>console.error('Cola de correo:',e.code||e.message));},3000);
+mailJob.unref();
+job.unref();
+for(const signal of ['SIGINT','SIGTERM']) process.on(signal,()=>{closing=true;clearInterval(job);clearInterval(mailJob);server.close(async()=>{await pool.end();process.exit(0);});});
